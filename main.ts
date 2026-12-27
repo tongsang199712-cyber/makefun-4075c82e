@@ -1,13 +1,11 @@
-import fs from "node:fs";
-
-// Swap the case of every ASCII letter; all other bytes pass through.
-// Reading and writing as latin1 maps bytes 0-255 one-to-one, so non-ASCII
-// bytes, a BOM, blank lines, and control characters survive untouched and
-// the output has exactly as many bytes as the input.
-const { MAKEFUN_INPUT_DIR: inputDir = "/input", MAKEFUN_OUTPUT_DIR: outputDir = "/output" } = process.env;
-const name = fs.readdirSync(inputDir).find((file) => file.endsWith(".in")) as string;
-const text = fs.readFileSync(inputDir + "/" + name, "latin1");
-const swapped = text.replace(/[a-zA-Z]/g, (letter) =>
-  letter < "a" ? letter.toLowerCase() : letter.toUpperCase(),
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+const input = process.env.MAKEFUN_INPUT_DIR || "/input";
+const output = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+const name = readdirSync(input)[0];
+writeFileSync(
+  output + "/" + name.slice(0, -3) + ".out",
+  readFileSync(input + "/" + name, "latin1").replace(/[a-zA-Z]/g, (c) =>
+    c < "a" ? c.toLowerCase() : c.toUpperCase(),
+  ),
+  "latin1",
 );
-fs.writeFileSync(outputDir + "/" + name.slice(0, -3) + ".out", swapped, "latin1");
